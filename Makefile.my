@@ -1,0 +1,75 @@
+# Copyright 2013 MXNavi, All Rights Reserved
+### Standard Makefile template
+### Copyright (C) Matthew Peddie <peddie@alum.mit.edu>
+###
+### This file is hereby placed in the public domain, or, if your legal
+### system doesn't recognize this concept, you may consider it
+### licensed under the WTFPL version 2.0 or any BSD license you
+### choose.
+###
+### This file should be all you need to configure a basic project;
+### obviously for more complex projects, you'll need to edit the other
+### files as well.  It supports only one project at a time.  Type
+### ``make help'' for usage help.
+
+# What's the executable/library called?
+PROJ = libbrotli
+
+LOCAL_PATH:= $(shell pwd)
+
+MODULE_VERSION := $(shell git describe --tags --dirty)
+ifeq ($(MODULE_VERSION),)
+    MODULE_VERSION:= dev-$(shell git rev-parse --short HEAD)
+endif
+
+####################################################
+# Common project flags.
+brotli_common_cflags := \
+    -Wall \
+
+#    -Werror \
+
+brotli_src_files := \
+    c/common/context.c                     \
+    c/common/constants.c                   \
+    c/common/platform.c                    \
+    c/common/dictionary.c                  \
+    c/common/transform.c                   \
+    c/dec/decode.c                         \
+    c/dec/state.c                          \
+    c/dec/huffman.c                        \
+    c/dec/bit_reader.c                     \
+    c/enc/histogram.c                      \
+    c/enc/backward_references_hq.c         \
+    c/enc/encode.c                         \
+    c/enc/fast_log.c                       \
+    c/enc/literal_cost.c                   \
+    c/enc/static_dict.c                    \
+    c/enc/compress_fragment_two_pass.c     \
+    c/enc/metablock.c                      \
+    c/enc/command.c                        \
+    c/enc/entropy_encode.c                 \
+    c/enc/encoder_dict.c                   \
+    c/enc/memory.c                         \
+    c/enc/utf8_util.c                      \
+    c/enc/bit_cost.c                       \
+    c/enc/cluster.c                        \
+    c/enc/brotli_bit_stream.c              \
+    c/enc/backward_references.c            \
+    c/enc/compress_fragment.c              \
+    c/enc/dictionary_hash.c                \
+    c/enc/block_splitter.c                                                     \
+
+
+LOCAL_SRC_FILES := $(brotli_src_files)
+
+LOCAL_C_INCLUDES:= \
+    $(LOCAL_PATH)/c/include \
+
+LOCAL_CFLAGS := $(brotli_common_cflags)
+LOCAL_CFLAGS += -DMODULE_VERSION=\"$(MODULE_VERSION)\"
+LOCAL_CFLAGS += -DLOG_TAG=\"brotli\"
+
+#######################################################
+
+include $(ROOT_DIR)/build/makefile-$(TARGET_PLATFORM)-$(TARGET_ARCH).mk
